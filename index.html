@@ -16,37 +16,50 @@
             font-family: 'Inter', 'Noto Sans KR', sans-serif;
         }
         .scrollbar-thin::-webkit-scrollbar {
-            height: 6px;
-            width: 6px;
+            height: 8px;
+            width: 8px;
         }
         .scrollbar-thin::-webkit-scrollbar-track {
-            background: #f1f1f1;
+            background: #f1f5f9;
         }
         .scrollbar-thin::-webkit-scrollbar-thumb {
             background: #cbd5e1;
-            border-radius: 4px;
+            border-radius: 6px;
+        }
+        /* Sticky columns configuration for extremely high horizontal readability */
+        .sticky-left {
+            position: sticky;
+            left: 0;
+            z-index: 20;
+            box-shadow: 4px 0 8px -2px rgba(0,0,0,0.08);
+        }
+        .sticky-right {
+            position: sticky;
+            right: 0;
+            z-index: 20;
+            box-shadow: -4px 0 8px -2px rgba(0,0,0,0.08);
         }
     </style>
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
 
     <!-- Top Navigation Header -->
-    <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-40">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex justify-between h-16 items-center">
                 <div class="flex items-center space-x-3">
-                    <div class="bg-blue-600 text-white p-2 rounded-xl">
+                    <div class="bg-blue-600 text-white p-2.5 rounded-xl">
                         <i class="fa-solid fa-square-poll-vertical text-xl"></i>
                     </div>
                     <div>
-                        <h1 class="font-bold text-lg text-slate-900">Digital Expert Rany</h1>
+                        <h1 class="font-bold text-lg text-slate-900 leading-tight">Digital Expert Rany</h1>
                         <p class="text-xs text-slate-500">통합 컨설턴트 근로·연차 마스터 정산 시스템</p>
                     </div>
                 </div>
                 <div class="flex items-center space-x-4">
-                    <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800">
-                        <span class="h-2 w-2 rounded-full bg-emerald-400 mr-1.5 animate-pulse"></span>
-                        클라이언트 연산 활성화
+                    <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+                        <span class="h-2 w-2 rounded-full bg-blue-500 mr-1.5 animate-pulse"></span>
+                        다이나믹 모니터 활성화
                     </span>
                 </div>
             </div>
@@ -74,12 +87,12 @@
                     </select>
                 </div>
                 <div class="md:col-span-2 flex flex-col justify-end">
-                    <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">기존 엑셀 파일 가져오기 (가져와서 즉시 계산 가능)</label>
+                    <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">실제 엑셀 업로드 및 스마트 매핑</label>
                     <div class="flex space-x-3">
                         <input type="file" id="excelFile" accept=".xlsx, .xls" class="hidden" onchange="handleExcelUpload(event)">
                         <button onclick="document.getElementById('excelFile').click()" class="flex-grow bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold py-2.5 px-4 rounded-xl text-sm transition-all flex items-center justify-center space-x-2 border border-slate-200">
-                            <i class="fa-solid fa-file-import text-slate-500"></i>
-                            <span>엑셀 파일 업로드</span>
+                            <i class="fa-solid fa-file-import text-blue-600"></i>
+                            <span>실제 수기 엑셀 업로드</span>
                         </button>
                         <button onclick="exportToExcel()" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2.5 px-5 rounded-xl text-sm transition-all flex items-center justify-center space-x-2">
                             <i class="fa-solid fa-file-excel"></i>
@@ -98,7 +111,7 @@
                 </div>
                 <div>
                     <p class="text-xs font-semibold text-slate-400 uppercase">전체 인원</p>
-                    <h3 id="statTotalUsers" class="text-2xl font-bold text-slate-900">17명</h3>
+                    <h3 id="statTotalUsers" class="text-2xl font-bold text-slate-900">0명</h3>
                 </div>
             </div>
             <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex items-center space-x-4">
@@ -124,31 +137,48 @@
                     <i class="fa-solid fa-umbrella-beach text-2xl"></i>
                 </div>
                 <div>
-                    <p class="text-xs font-semibold text-slate-400 uppercase">이월 총 연차</p>
-                    <h3 id="statTotalLeave" class="text-2xl font-bold text-slate-900">123h</h3>
+                    <p class="text-xs font-semibold text-slate-400 uppercase">이월 연차 총 잔량</p>
+                    <h3 id="statTotalLeave" class="text-2xl font-bold text-slate-900">0h</h3>
                 </div>
             </div>
         </div>
 
+        <!-- Responsive Filter & View Toggle Tools -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm mb-8 flex flex-col sm:flex-row justify-between items-center gap-4">
+            <div class="flex flex-wrap gap-2">
+                <button onclick="setViewMode('all')" id="btnViewAll" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-white transition-all">전체 달력 보기</button>
+                <button onclick="setViewMode('w1')" id="btnViewW1" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition-all">1주차 (1~5일)</button>
+                <button onclick="setViewMode('w2')" id="btnViewW2" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition-all">2주차 (6~12일)</button>
+                <button onclick="setViewMode('w3')" id="btnViewW3" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition-all">3주차 (13~19일)</button>
+                <button onclick="setViewMode('w4')" id="btnViewW4" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition-all">4주차 (20~26일)</button>
+                <button onclick="setViewMode('w5')" id="btnViewW5" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition-all">5주차 (27~31일)</button>
+                <button onclick="setViewMode('summary')" id="btnViewSummary" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition-all">📊 정산 결과만 모아보기</button>
+            </div>
+            <div class="text-xs text-slate-400 flex items-center space-x-1">
+                <i class="fa-solid fa-circle-info"></i>
+                <span>마우스 드래그 또는 주차별 퀵 필터를 사용하여 데이터를 쾌적하게 확인할 수 있습니다.</span>
+            </div>
+        </div>
+
         <!-- Core App Panels -->
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
-            <!-- Left Side: Roster and Add form -->
-            <div class="space-y-8">
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
+            <!-- Left Side: Roster and Add form (Span 1) -->
+            <div class="space-y-8 lg:col-span-1">
                 <!-- Add New Consultant Form -->
                 <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
-                    <h2 class="text-base font-bold text-slate-900 mb-4 flex items-center space-x-2">
+                    <h2 class="text-sm font-bold text-slate-900 mb-4 flex items-center space-x-2">
                         <i class="fa-solid fa-user-plus text-blue-600"></i>
                         <span>신규 컨설턴트 추가</span>
                     </h2>
                     <div class="space-y-4">
                         <div>
                             <label class="block text-xs font-medium text-slate-500 mb-1">성명</label>
-                            <input type="text" id="newEmpName" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="홍길동">
+                            <input type="text" id="newEmpName" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="홍길동">
                         </div>
                         <div class="grid grid-cols-2 gap-4">
                             <div>
                                 <label class="block text-xs font-medium text-slate-500 mb-1">구분</label>
-                                <select id="newEmpGroup" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                <select id="newEmpGroup" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500">
                                     <option value="A1">A1</option>
                                     <option value="A2">A2</option>
                                     <option value="P1">P1</option>
@@ -156,54 +186,55 @@
                                 </select>
                             </div>
                             <div>
-                                <label class="block text-xs font-medium text-slate-500 mb-1">초기 연차 보유(h)</label>
-                                <input type="number" id="newEmpLeave" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" value="18">
+                                <label class="block text-xs font-medium text-slate-500 mb-1">이월 연차(h)</label>
+                                <input type="number" id="newEmpLeave" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500" value="9">
                             </div>
                         </div>
-                        <button onclick="addConsultant()" class="w-full bg-slate-950 hover:bg-slate-900 text-white font-semibold py-2.5 rounded-xl text-sm transition-all flex items-center justify-center space-x-2">
+                        <button onclick="addConsultant()" class="w-full bg-slate-950 hover:bg-slate-900 text-white font-semibold py-2.5 rounded-xl text-xs transition-all flex items-center justify-center space-x-2">
                             <i class="fa-solid fa-plus text-xs"></i>
                             <span>명부에 추가</span>
                         </button>
                     </div>
                 </div>
 
-                <!-- Custom Notification / Verification logs -->
+                <!-- Live Compliance Validation logs -->
                 <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
-                    <h2 class="text-base font-bold text-slate-900 mb-4 flex items-center space-x-2">
+                    <h2 class="text-sm font-bold text-slate-900 mb-4 flex items-center space-x-2">
                         <i class="fa-solid fa-clipboard-check text-indigo-600"></i>
-                        <span>실시간 근로 준수 검증 로그</span>
+                        <span>근로 및 연차 규정 실시간 검증</span>
                     </h2>
-                    <div id="validationLog" class="space-y-3 max-h-[250px] overflow-y-auto scrollbar-thin text-xs">
-                        <div class="p-3 bg-emerald-50 text-emerald-800 rounded-xl border border-emerald-100 flex items-start space-x-2">
-                            <i class="fa-solid fa-circle-check mt-0.5"></i>
-                            <span>모든 활동처의 컨설턴트 주 15시간 / 월 60시간 규정을 만족하고 있습니다.</span>
-                        </div>
+                    <div id="validationLog" class="space-y-3 max-h-[300px] overflow-y-auto scrollbar-thin text-[11px]">
+                        <!-- Dynamic Warnings Injected -->
                     </div>
                 </div>
             </div>
 
-            <!-- Right Side: Master Time Sheet grid (Span 2) -->
-            <div class="lg:col-span-2 space-y-8">
+            <!-- Right Side: Master Time Sheet grid (Span 3) -->
+            <div class="lg:col-span-3 space-y-8">
                 <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
                     <div class="flex justify-between items-center mb-6">
-                        <h2 class="text-base font-bold text-slate-900 flex items-center space-x-2">
+                        <h2 class="text-sm font-bold text-slate-900 flex items-center space-x-2">
                             <i class="fa-solid fa-calendar-alt text-blue-600"></i>
-                            <span>근무 현황 & 연차 이월 캘린더 정산</span>
+                            <span id="sheetTitle">정산 캘린더 현황 (용산 센터)</span>
                         </h2>
                     </div>
 
-                    <!-- Spreadsheet View Grid Wrapper -->
-                    <div class="overflow-x-auto scrollbar-thin border border-slate-100 rounded-xl">
-                        <table class="w-full text-left border-collapse text-xs">
+                    <!-- Spreadsheet View Grid Wrapper with horizontal scroll and stickiness -->
+                    <div class="overflow-x-auto scrollbar-thin border border-slate-200 rounded-xl">
+                        <table class="w-full text-left border-collapse text-[11px]">
                             <thead>
                                 <tr class="bg-slate-100 text-slate-600 uppercase font-semibold">
-                                    <th class="py-3 px-4 border-b border-slate-200 sticky left-0 bg-slate-100 z-10 w-24">성명 (구분)</th>
+                                    <!-- Left Sticky Column -->
+                                    <th class="py-3 px-4 border-b border-slate-200 sticky-left bg-slate-100 text-slate-700 z-30 min-w-[120px]">성명 (구분)</th>
+                                    
                                     <!-- Dynamic Columns (1~31) will be injected here -->
                                     <th id="dayHeaders" class="contents"></th>
-                                    <th class="py-3 px-3 border-b border-slate-200 text-center bg-slate-100/80 w-16">총근무</th>
-                                    <th class="py-3 px-3 border-b border-slate-200 text-center bg-slate-100/80 w-16">실근무</th>
-                                    <th class="py-3 px-3 border-b border-slate-200 text-center bg-slate-100/80 w-16">공휴일</th>
-                                    <th class="py-3 px-3 border-b border-slate-200 text-center bg-slate-100/80 w-16">연차(잔여)</th>
+                                    
+                                    <!-- Right Sticky Column Group -->
+                                    <th class="py-3 px-3 border-b border-slate-200 text-center sticky-right bg-slate-100 text-slate-700 z-30 min-w-[70px]">총 근무</th>
+                                    <th class="py-3 px-3 border-b border-slate-200 text-center bg-slate-100/90 text-slate-600 min-w-[65px]">실 근무</th>
+                                    <th class="py-3 px-3 border-b border-slate-200 text-center bg-slate-100/90 text-slate-600 min-w-[65px]">공휴일</th>
+                                    <th class="py-3 px-3 border-b border-slate-200 text-center bg-slate-100/90 text-slate-600 min-w-[65px]">연차 이월</th>
                                 </tr>
                             </thead>
                             <tbody id="scheduleBody" class="divide-y divide-slate-100">
@@ -220,7 +251,7 @@
     <!-- Custom Toast Notification System -->
     <div id="toast" class="fixed bottom-6 right-6 bg-slate-900 text-white px-5 py-3.5 rounded-2xl shadow-xl transform translate-y-20 opacity-0 transition-all duration-300 z-50 flex items-center space-x-2.5 max-w-sm">
         <i class="fa-solid fa-circle-info text-blue-400" id="toastIcon"></i>
-        <span id="toastMsg" class="text-sm font-medium">안내 메시지가 표시됩니다.</span>
+        <span id="toastMsg" class="text-xs font-medium">안내 메시지가 표시됩니다.</span>
     </div>
 
     <!-- Core Javascript Code -->
@@ -232,69 +263,173 @@
             "2026-08-15": "광복절"
         };
 
-        // In-memory persistent database for multi-center configuration
         let state = {
             selectedCenter: "용산 센터",
             selectedMonth: "2026-07",
-            // Roster structure
+            viewMode: "all", // all, w1, w2, w3, w4, w5, summary
             roster: [
-                { id: 1, name: "경정성", center: "용산 센터", group: "A1", carryoverLeave: 27, schedule: {}, leaveUsed: 3 },
-                { id: 2, name: "이석기", center: "용산 센터", group: "A1", carryoverLeave: 18, schedule: {}, leaveUsed: 0 },
-                { id: 3, name: "주미영", center: "용산 센터", group: "A1", carryoverLeave: 15, schedule: {}, leaveUsed: 0 },
-                { id: 4, name: "배병호", center: "용산 센터", group: "A1", carryoverLeave: 9, schedule: {}, leaveUsed: 0 },
-                { id: 5, name: "황명수", center: "용산 센터", group: "A2", carryoverLeave: 9, schedule: {}, leaveUsed: 0 },
-                { id: 6, name: "황정숙", center: "용산 센터", group: "A2", carryoverLeave: 6, schedule: {}, leaveUsed: 0 },
-                { id: 7, name: "강원판", center: "용산 센터", group: "A2", carryoverLeave: 9, schedule: {}, leaveUsed: 0 },
-                { id: 8, name: "송탁규", center: "용산 센터", group: "A2", carryoverLeave: 12, schedule: {}, leaveUsed: 0 },
-                { id: 9, name: "이주환", center: "용산 센터", group: "A2", carryoverLeave: 12, schedule: {}, leaveUsed: 0 },
-                { id: 10, name: "이진수", center: "용산 센터", group: "A2", carryoverLeave: 15, schedule: {}, leaveUsed: 0 },
-                { id: 11, name: "장근화", center: "용산 센터", group: "P1", carryoverLeave: 18, schedule: {}, leaveUsed: 3 },
-                { id: 12, name: "조규태", center: "용산 센터", group: "P1", carryoverLeave: 15, schedule: {}, leaveUsed: 0 },
-                { id: 13, name: "이원화", center: "용산 센터", group: "P1", carryoverLeave: 21, schedule: {}, leaveUsed: 3 },
-                { id: 14, name: "안승재", center: "용산 센터", group: "P1", carryoverLeave: 15, schedule: {}, leaveUsed: 0 },
-                { id: 15, name: "손찬구", center: "용산 센터", group: "P2", carryoverLeave: 6, schedule: {}, leaveUsed: 0 },
-                { id: 16, name: "김승동", center: "용산 센터", group: "P2", carryoverLeave: 12, schedule: {}, leaveUsed: 0 },
-                { id: 17, name: "권석모", center: "용산 센터", group: "P2", carryoverLeave: 9, schedule: {}, leaveUsed: 0 },
-                // Some sample data for other centers
-                { id: 18, name: "홍길동", center: "평택 센터", group: "A1", carryoverLeave: 15, schedule: {}, leaveUsed: 3 },
-                { id: 19, name: "김선달", center: "평택 센터", group: "P1", carryoverLeave: 12, schedule: {}, leaveUsed: 0 },
-                { id: 20, name: "성춘향", center: "은평 센터", group: "A2", carryoverLeave: 18, schedule: {}, leaveUsed: 0 }
+                { id: 1, name: "경정성", center: "용산 센터", group: "A1", carryoverLeave: 9, schedule: {}, leaveUsed: 3, note: "6(3)" },
+                { id: 2, name: "이석기", center: "용산 센터", group: "A1", carryoverLeave: 9, schedule: {}, leaveUsed: 0, note: "" },
+                { id: 3, name: "주미영", center: "용산 센터", group: "A1", carryoverLeave: 9, schedule: {}, leaveUsed: 0, note: "" },
+                { id: 4, name: "배병호", center: "용산 센터", group: "A1", carryoverLeave: 6, schedule: {}, leaveUsed: 0, note: "" },
+                { id: 5, name: "황명수", center: "용산 센터", group: "A2", carryoverLeave: 6, schedule: {}, leaveUsed: 0, note: "" },
+                { id: 6, name: "황정숙", center: "용산 센터", group: "A2", carryoverLeave: 6, schedule: {}, leaveUsed: 0, note: "" },
+                { id: 7, name: "강원판", center: "용산 센터", group: "A2", carryoverLeave: 6, schedule: {}, leaveUsed: 0, note: "" },
+                { id: 8, name: "송탁규", center: "용산 센터", group: "A2", carryoverLeave: 6, schedule: {}, leaveUsed: 0, note: "" },
+                { id: 9, name: "이주환", center: "용산 센터", group: "A2", carryoverLeave: 6, schedule: {}, leaveUsed: 0, note: "" },
+                { id: 10, name: "이진수", center: "용산 센터", group: "A2", carryoverLeave: 6, schedule: {}, leaveUsed: 0, note: "" },
+                { id: 11, name: "장근화", center: "용산 센터", group: "P1", carryoverLeave: 9, schedule: {}, leaveUsed: 3, note: "6(3)" },
+                { id: 12, name: "조규태", center: "용산 센터", group: "P1", carryoverLeave: 9, schedule: {}, leaveUsed: 0, note: "" },
+                { id: 13, name: "이원화", center: "용산 센터", group: "P1", carryoverLeave: 9, schedule: {}, leaveUsed: 3, note: "7(3)" },
+                { id: 14, name: "안승재", center: "용산 센터", group: "P1", carryoverLeave: 9, schedule: {}, leaveUsed: 0, note: "" },
+                { id: 15, name: "손찬구", center: "용산 센터", group: "P2", carryoverLeave: 6, schedule: {}, leaveUsed: 0, note: "" },
+                { id: 16, name: "김승동", center: "용산 센터", group: "P2", carryoverLeave: 9, schedule: {}, leaveUsed: 0, note: "" },
+                { id: 17, name: "권석모", center: "용산 센터", group: "P2", carryoverLeave: 6, schedule: {}, leaveUsed: 0, note: "" }
             ]
         };
 
-        // Initialize mock schedules mirroring the raw sheets
+        // Initialize default mock schedule for 용산 센터
         function initMockSchedules() {
             const julMock = {
-                "경정성": [3,3,3,null,null,3,3,3,3,3,null,null,3,3,3,3,null,null,null,3,3,null,null,null,null,null,3,3,3,3,3],
-                "이석기": [3,3,3,null,null,3,3,3,3,3,null,null,3,3,3,3,null,null,null,3,3,null,3,3,null,null,3,3,3,3,3],
-                "주미영": [3,3,3,null,null,3,3,3,3,3,null,null,3,3,3,3,null,null,null,3,3,3,3,3,null,null,3,3,null,null,null],
-                "배병호": [3,3,3,null,null,3,3,3,3,3,null,null,3,3,3,3,null,null,null,3,3,3,3,3,null,null,3,3,null,null,null],
-                "황명수": [5,5,5,null,null,null,null,5,5,5,null,null,null,null,6,6,null,null,null,null,null,5,5,5,null,null,null,null,null,null,null],
-                "황정숙": [null,null,3,null,null,null,null,5,5,5,null,null,null,null,6,6,null,null,null,null,null,5,5,5,null,null,null,null,6,null,6],
-                "강원판": [null,5,null,null,null,null,5,5,5,null,null,null,6,6,null,3,null,null,null,null,5,5,null,null,null,null,null,5,5,5,null],
-                "송탁규": [5,5,null,null,null,null,5,5,5,null,null,null,6,6,null,3,null,null,null,5,null,5,5,null,null,null,null,5,null,null,null],
-                "이주환": [5,null,5,null,null,null,5,5,null,5,null,null,6,6,null,3,null,null,null,null,5,5,null,5,null,null,null,5,null,null,null],
-                "이진수": [5,null,null,null,null,5,5,5,null,null,null,null,5,5,2,null,null,null,null,5,5,null,null,null,null,null,5,5,5,null,null],
-                "장근화": [3,3,3,null,null,3,3,3,3,3,null,null,3,3,3,3,null,null,null,3,3,3,3,3,null,null,3,3,3,3,3],
-                "조규태": [3,3,3,null,null,3,3,3,3,3,null,null,3,3,3,3,null,null,null,3,3,3,3,3,null,null,3,3,3,3,3],
-                "이원화": [3,3,3,null,null,3,3,3,3,3,null,null,3,3,3,3,null,null,null,3,3,3,3,3,null,null,3,null,3,3,null],
-                "안승재": [3,3,3,null,null,null,null,3,3,3,null,null,3,3,3,3,null,null,null,3,3,3,3,3,null,null,3,3,3,3,3],
-                "손찬구": [null,4,null,null,null,5,5,null,5,null,null,null,4,4,null,4,null,null,null,5,5,null,5,null,null,null,5,6,null,null,null],
-                "김승동": [5,5,null,null,null,null,5,null,5,null,null,null,null,5,null,5,null,null,null,null,5,5,null,null,null,null,2,5,null,null,null],
-                "권석모": [5,5,null,null,null,null,5,5,null,3,null,null,null,null,6,6,null,3,null,null,null,null,5,5,5,null,null,null,5,null,null,null]
+                "경정성": [3,3,3,null,null, 3,3,3,3,3,null,null, 3,3,3,3,null,null,null, 3,3,null,null,null,null,null, 3,3,3,3,3],
+                "이석기": [3,3,3,null,null, 3,3,3,3,3,null,null, 3,3,3,3,null,null,null, 3,3,null,3,3,null,null, 3,3,3,3,3],
+                "주미영": [3,3,3,null,null, 3,3,3,3,3,null,null, 3,3,3,3,null,null,null, 3,3,3,3,3,null,null, 3,3,null,null,null],
+                "배병호": [3,3,3,null,null, 3,3,3,3,3,null,null, 3,3,3,3,null,null,null, 3,3,3,3,3,null,null, 3,3,null,null,null],
+                "황명수": [5,5,5,null,null, null,null,5,5,5,null,null, None,null,6,6,null,null,null, None,null,5,5,5,null,null, None,null,None,None,None],
+                "황정숙": [null,null,3,null,null, None,null,5,5,5,null,null, None,null,6,6,null,null,null, None,null,5,5,5,null,null, None,null,6,None,6],
+                "강원판": [null,5,null,null,null, None,5,5,5,null,null, None,6,6,null,3,null,null,null, None,5,5,null,null,null,null, None,5,5,5,null],
+                "송탁규": [5,5,null,null,null, None,5,5,5,null,null, None,6,6,null,3,null,null,null, 5,None,5,5,None,None,None, None,5,None,None,None],
+                "이주환": [5,null,5,null,null, None,5,5,None,5,null, None,6,6,None,3,null,null,null, None,5,5,None,5,None,None, None,5,None,None,None],
+                "이진수": [5,null,null,null,null, 5,5,5,null,null,null,null, 5,5,2,null,null,null,null, 5,5,None,None,None,None,None, 5,5,5,None,None],
+                "장근화": [3,3,3,null,null, 3,3,3,3,3,null,null, 3,3,3,3,null,null,null, 3,3,3,3,3,None,None, 3,3,3,3,3],
+                "조규태": [3,3,3,null,null, 3,3,3,3,3,null,null, 3,3,3,3,null,null,null, 3,3,3,3,3,None,None, 3,3,3,3,3],
+                "이원화": [3,3,3,null,null, 3,3,3,3,3,null,null, 3,3,3,3,null,null,null, 3,3,3,3,3,None,None, 3,null,3,3,null],
+                "안승재": [3,3,3,null,null, None,null,3,3,3,null,null, 3,3,3,3,null,null,null, 3,3,3,3,3,None,None, 3,3,3,3,3],
+                "손찬구": [null,4,null,null,null, 5,5,null,5,null,null,null, 4,4,None,4,null,null,null, 5,5,None,5,None,None,null, 5,6,None,None,None],
+                "김승동": [5,5,null,null,null, None,5,null,5,null,null,null, None,5,None,5,null,null,null, None,5,5,None,None,None,null, 2,5,null,null,None],
+                "권석모": [5,5,null,null,null, None,5,5,None,3,null,null,null, None,6,6,null,3,null,null,null, None,5,5,5,null,null, None,5,None,None,None]
             };
 
             state.roster.forEach(emp => {
                 if (julMock[emp.name]) {
                     julMock[emp.name].forEach((hrs, idx) => {
-                        const dateStr = `2026-07-${String(idx + 1).padStart(2, '0')}`;
-                        emp.schedule[dateStr] = hrs;
+                        emp.schedule[idx + 1] = hrs;
                     });
                 }
             });
         }
 
         initMockSchedules();
+
+        function handleExcelUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = new Uint8Array(e.target.result);
+                    const workbook = XLSX.read(data, {type: 'array'});
+                    const sheetName = workbook.SheetNames[0];
+                    const sheet = workbook.Sheets[sheetName];
+                    const rows = XLSX.utils.sheet_to_json(sheet, {header: 1});
+
+                    if (rows.length < 5) {
+                        showToast("엑셀 행이 너무 적거나 유효하지 않은 포맷입니다.", false);
+                        return;
+                    }
+
+                    // Scan Header Columns dynamically to support any shifted columns
+                    let dayCols = {};
+                    let nameCol = -1;
+                    let groupCol = -1;
+                    let carryoverCol = -1;
+                    let usedCol = -1;
+                    let noteCol = -1;
+
+                    // Search row headers in the first 12 rows
+                    for (let r = 0; r < Math.min(rows.length, 12); r++) {
+                        const row = rows[r];
+                        if (!row) continue;
+                        for (let c = 0; c < row.length; c++) {
+                            const val = String(row[c] || "").trim();
+                            if (val === "성명" || val === "이름") nameCol = c;
+                            if (val === "구분") groupCol = c;
+                            if (val === "보유") carryoverCol = c;
+                            if (val === "사용") usedCol = c;
+                            if (val.includes("전달") || val.includes("비고") || val.includes("확인")) noteCol = c;
+
+                            const dNum = parseInt(val);
+                            if (!isNaN(dNum) && dNum >= 1 && dNum <= 31) {
+                                dayCols[dNum] = c;
+                            }
+                        }
+                    }
+
+                    // Fallbacks if mapping fails
+                    if (nameCol === -1) nameCol = 1; 
+                    if (groupCol === -1) groupCol = 0; 
+                    if (carryoverCol === -1) carryoverCol = 41; 
+                    if (usedCol === -1) usedCol = 42; 
+                    if (noteCol === -1) noteCol = 45;
+
+                    if (Object.keys(dayCols).length < 15) {
+                        // Fallback manual standard columns (C to AG is index 2 to 32)
+                        for (let d = 1; d <= 31; d++) {
+                            dayCols[d] = 1 + d;
+                        }
+                    }
+
+                    const parsedRoster = [];
+                    for (let r = 5; r < rows.length; r++) {
+                        const row = rows[r];
+                        if (!row) continue;
+
+                        const name = String(row[nameCol] || "").trim();
+                        if (!name || name === "성명" || name.includes("정산") || name.includes("계") || name.includes("총무") || name.includes("일수")) continue;
+
+                        const group = String(row[groupCol] || "").trim();
+                        if (group.includes("월") || group.includes("휴무")) continue;
+
+                        const sched = {};
+                        for (let d = 1; d <= 31; d++) {
+                            const colIdx = dayCols[d];
+                            if (colIdx !== undefined) {
+                                const val = row[colIdx];
+                                const hrs = parseInt(val);
+                                sched[d] = isNaN(hrs) ? null : hrs;
+                            }
+                        }
+
+                        const carryover = parseInt(row[carryoverCol]) || 6;
+                        const used = parseInt(row[usedCol]) || 0;
+                        const note = noteCol !== -1 ? String(row[noteCol] || "").trim() : "";
+
+                        parsedRoster.push({
+                            id: parsedRoster.length + 1,
+                            name: name,
+                            center: state.selectedCenter,
+                            group: group || "A1",
+                            carryoverLeave: carryover,
+                            schedule: sched,
+                            leaveUsed: used,
+                            note: note
+                        });
+                    }
+
+                    if (parsedRoster.length > 0) {
+                        state.roster = state.roster.filter(emp => emp.center !== state.selectedCenter).concat(parsedRoster);
+                        showToast(`실제 엑셀 파싱 완료! ${state.selectedCenter}의 ${parsedRoster.length}명 데이터를 업로드 완료했습니다.`);
+                        renderGrid();
+                    } else {
+                        showToast("유효한 근로자 행을 식별하지 못했습니다. 형식을 확인해 주세요.", false);
+                    }
+                } catch(err) {
+                    showToast("파일 파싱 중 에러가 발생했습니다.", false);
+                }
+            };
+            reader.readAsArrayBuffer(file);
+        }
 
         function showToast(msg, isSuccess = true) {
             const toast = document.getElementById("toast");
@@ -314,13 +449,45 @@
             }, 3500);
         }
 
-        // Function to calculate week number for boundary crossing rules
-        function getWeekNumber(d) {
-            d = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+        function getWeekNumber(dObj) {
+            const d = new Date(Date.UTC(dObj.getFullYear(), dObj.getMonth(), dObj.getDate()));
             d.setUTCDate(d.getUTCDate() + 4 - (d.getUTCDay()||7));
-            var yearStart = new Date(Date.UTC(d.getUTCFullYear(),0,1));
-            var weekNo = Math.ceil(( ( (d - yearStart) / 86400000) + 1)/7);
-            return weekNo;
+            const yearStart = new Date(Date.UTC(d.getUTCFullYear(),0,1));
+            return Math.ceil((((d - yearStart) / 86400000) + 1)/7);
+        }
+
+        // Day checking logic for quick focus view modes
+        function isDayVisible(day) {
+            if (state.viewMode === "all") return true;
+            if (state.viewMode === "summary") return false;
+            if (state.viewMode === "w1" && day >= 1 && day <= 5) return true;
+            if (state.viewMode === "w2" && day >= 6 && day <= 12) return true;
+            if (state.viewMode === "w3" && day >= 13 && day <= 19) return true;
+            if (state.viewMode === "w4" && day >= 20 && day <= 26) return true;
+            if (state.viewMode === "w5" && day >= 27 && day <= 31) return true;
+            return false;
+        }
+
+        function setViewMode(mode) {
+            state.viewMode = mode;
+            const buttons = ["btnViewAll", "btnViewW1", "btnViewW2", "btnViewW3", "btnViewW4", "btnViewW5", "btnViewSummary"];
+            buttons.forEach(btnId => {
+                const btn = document.getElementById(btnId);
+                btn.className = "px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition-all";
+            });
+
+            const activeBtnId = {
+                "all": "btnViewAll",
+                "w1": "btnViewW1",
+                "w2": "btnViewW2",
+                "w3": "btnViewW3",
+                "w4": "btnViewW4",
+                "w5": "btnViewW5",
+                "summary": "btnViewSummary"
+            }[mode];
+
+            document.getElementById(activeBtnId).className = "px-4 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-white transition-all";
+            renderGrid();
         }
 
         function renderGrid() {
@@ -328,22 +495,25 @@
             const daysInMonth = new Date(year, month, 0).getDate();
             const center = state.selectedCenter;
 
-            // Render Header Days (1 to 31)
+            document.getElementById("sheetTitle").textContent = `정산 캘린더 현황 (${center})`;
+
+            // Render headers dynamically based on visible days
             const dayHeaders = document.getElementById("dayHeaders");
             dayHeaders.innerHTML = "";
             for (let d = 1; d <= daysInMonth; d++) {
+                if (!isDayVisible(d)) continue;
+
                 const dateStr = `${year}-${String(month).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
                 const dateObj = new Date(year, month - 1, d);
                 const isWeekend = dateObj.getDay() === 0 || dateObj.getDay() === 6;
                 const isHoliday = !!HOLIDAYS[dateStr];
 
                 const th = document.createElement("th");
-                th.className = `py-2 text-center border-b border-slate-200 min-w-[32px] font-medium leading-tight ${isWeekend ? 'bg-slate-100 text-slate-400' : ''} ${isHoliday ? 'text-blue-600 bg-blue-50/50' : ''}`;
+                th.className = `py-2 text-center border-b border-slate-200 min-w-[34px] font-medium leading-tight ${isWeekend ? 'bg-slate-100 text-slate-400' : ''} ${isHoliday ? 'text-blue-600 bg-blue-50/50' : ''}`;
                 th.innerHTML = `<div>${d}</div><div class="text-[9px] font-normal text-slate-400">${['일','월','화','수','목','금','토'][dateObj.getDay()]}</div>`;
                 dayHeaders.appendChild(th);
             }
 
-            // Filter consultants in active center
             const filteredRoster = state.roster.filter(emp => emp.center === center);
             const scheduleBody = document.getElementById("scheduleBody");
             scheduleBody.innerHTML = "";
@@ -356,58 +526,52 @@
                 const tr = document.createElement("tr");
                 tr.className = "hover:bg-slate-50 transition-colors";
 
-                // Sticky Name Column
+                // LEFT STICKY NAME COLUMN
                 const tdName = document.createElement("td");
-                tdName.className = "py-3 px-4 border-b border-slate-200 sticky left-0 bg-white font-semibold text-slate-900 z-10 w-24 flex flex-col shadow-[2px_0_5px_rgba(0,0,0,0.02)]";
-                tdName.innerHTML = `<span>${emp.name}</span><span class="text-[10px] font-normal text-slate-400">${emp.group}</span>`;
+                tdName.className = "py-3 px-4 border-b border-slate-200 sticky-left bg-white font-semibold text-slate-900 z-10 w-[120px] shadow-[2px_0_5px_rgba(0,0,0,0.03)]";
+                tdName.innerHTML = `<div class="flex flex-col"><span>${emp.name}</span><span class="text-[10px] font-normal text-slate-400">${emp.group}</span></div>`;
                 tr.appendChild(tdName);
 
-                // Calculations
                 let realWorkHours = 0;
                 let holidayHours = 0;
-                let weeklyHours = {}; // key: weekNumber
+                let weeklyHours = {};
 
-                // Build Day Inputs
+                // Day Input Cells (Skip if summary view mode)
                 for (let d = 1; d <= daysInMonth; d++) {
                     const dateStr = `${year}-${String(month).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
                     const dateObj = new Date(year, month - 1, d);
                     const weekNo = getWeekNumber(dateObj);
                     const isWeekend = dateObj.getDay() === 0 || dateObj.getDay() === 6;
                     const isHoliday = !!HOLIDAYS[dateStr];
-                    
-                    let hrsVal = emp.schedule[dateStr] !== undefined ? emp.schedule[dateStr] : null;
 
-                    // Exclude weekends from default duty
-                    if (isWeekend) {
-                        hrsVal = null;
-                    }
+                    let hrsVal = emp.schedule[d] !== undefined ? emp.schedule[d] : null;
 
-                    // Count hours
                     if (hrsVal !== null) {
-                        if (!isHoliday) {
+                        if (!isHoliday && !isWeekend) {
                             realWorkHours += hrsVal;
                         }
                         weeklyHours[weekNo] = (weeklyHours[weekNo] || 0) + hrsVal;
                     }
 
                     if (isHoliday) {
-                        holidayHours += 3; // Korean holiday gets auto 3h paid
+                        holidayHours += 3;
                         weeklyHours[weekNo] = (weeklyHours[weekNo] || 0) + 3;
                     }
 
+                    if (!isDayVisible(d)) continue;
+
                     const td = document.createElement("td");
-                    td.className = `p-1 border-b border-slate-100 text-center ${isWeekend ? 'bg-slate-50' : ''} ${isHoliday ? 'bg-blue-50/20' : ''}`;
-                    
-                    // Input hours
+                    td.className = `p-1 border-b border-slate-100 text-center ${isWeekend ? 'bg-slate-50/40' : ''} ${isHoliday ? 'bg-blue-50/20' : ''}`;
+
                     const input = document.createElement("input");
                     input.type = "text";
                     input.value = hrsVal !== null ? hrsVal : "";
                     input.disabled = isWeekend || isHoliday;
-                    input.className = `w-7 h-7 rounded text-center font-semibold text-xs border border-transparent hover:border-slate-300 focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 ${isWeekend ? 'bg-transparent text-slate-300' : 'bg-slate-50'} ${emp.name === "이원화" && d === 20 ? 'bg-yellow-100 text-amber-800' : ''}`;
-                    
+                    input.className = `w-7 h-7 rounded text-center font-semibold text-xs border border-transparent hover:border-slate-300 focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 ${isWeekend ? 'bg-transparent text-slate-300' : 'bg-slate-50'} ${emp.name === "이원화" && d === 20 ? 'bg-yellow-100 text-amber-800 border-amber-300' : ''}`;
+
                     input.onchange = (e) => {
                         const parsed = parseInt(e.target.value);
-                        emp.schedule[dateStr] = isNaN(parsed) ? null : parsed;
+                        emp.schedule[d] = isNaN(parsed) ? null : parsed;
                         renderGrid();
                     };
 
@@ -415,15 +579,12 @@
                     tr.appendChild(td);
                 }
 
-                // Total calculations
+                // Compliance Rule validations
                 const totalWorkHours = realWorkHours + holidayHours;
-                
-                // Roll-over Leave accruals: Monthly total 60h max results in 1 day (3h) leave earned
                 const accruedLeave = totalWorkHours >= 60 ? 3 : 0;
                 const finalLeaveBalance = emp.carryoverLeave + accruedLeave - emp.leaveUsed;
                 centerTotalLeave += finalLeaveBalance;
 
-                // Validate limits: Monthly max 60, Weekly max 15
                 let monthlyExceeded = totalWorkHours > 60;
                 let weeklyExceeded = false;
                 let offendingWeeks = [];
@@ -439,7 +600,7 @@
                     globalViolationsCount++;
                     logs.push({
                         type: "error",
-                        msg: `[${emp.name}] 7월 근무시간 (${totalWorkHours}h)이 최대 기준인 60시간을 초과했습니다.`
+                        msg: `[${emp.name}] 총 근무시간(${totalWorkHours}h)이 최대 제한인 60시간을 초과했습니다.`
                     });
                 }
                 if (weeklyExceeded) {
@@ -447,7 +608,7 @@
                     offendingWeeks.forEach(w => {
                         logs.push({
                             type: "warning",
-                            msg: `[${emp.name}] ${w}주차 총 근무가 15시간을 초과했습니다.`
+                            msg: `[${emp.name}] ${w}주차 근무 시간(${weeklyHours[w]}h)이 주간 한도인 15시간을 초과했습니다.`
                         });
                     });
                 }
@@ -455,47 +616,47 @@
                     globalViolationsCount++;
                     logs.push({
                         type: "error",
-                        msg: `[${emp.name}] 보유한 연차보다 많은 연차를 초과 사용했습니다.`
+                        msg: `[${emp.name}] 사용할 수 있는 연차가 부족합니다 (잔여 ${finalLeaveBalance}h)`
                     });
                 }
 
-                // Appending calculation columns to the sheet
+                // RIGHT STICKY TOTAL/SUMMARY COLUMNS
                 const totalCell = document.createElement("td");
-                totalCell.className = `text-center font-bold border-b border-slate-200 ${monthlyExceeded ? 'text-red-600 bg-red-50' : 'text-slate-900 bg-slate-50/50'}`;
+                totalCell.className = `text-center font-bold border-b border-slate-200 sticky-right bg-white z-10 w-[70px] shadow-[-2px_0_5px_rgba(0,0,0,0.03)] ${monthlyExceeded ? 'text-red-600 bg-red-50' : 'text-slate-900 bg-slate-50/50'}`;
                 totalCell.textContent = `${totalWorkHours}h`;
                 tr.appendChild(totalCell);
 
                 const realCell = document.createElement("td");
-                realCell.className = "text-center text-slate-500 border-b border-slate-200";
+                realCell.className = "text-center text-slate-500 border-b border-slate-200 w-[65px]";
                 realCell.textContent = `${realWorkHours}h`;
                 tr.appendChild(realCell);
 
                 const holidayCell = document.createElement("td");
-                holidayCell.className = "text-center text-slate-500 border-b border-slate-200";
+                holidayCell.className = "text-center text-slate-500 border-b border-slate-200 w-[65px]";
                 holidayCell.textContent = `${holidayHours}h`;
                 tr.appendChild(holidayCell);
 
                 const leaveCell = document.createElement("td");
-                leaveCell.className = `text-center font-semibold border-b border-slate-200 ${finalLeaveBalance < 0 ? 'text-red-600 bg-red-50' : 'text-slate-700'}`;
+                leaveCell.className = `text-center font-semibold border-b border-slate-200 w-[65px] ${finalLeaveBalance < 0 ? 'text-red-600 bg-red-50' : 'text-slate-700'}`;
                 leaveCell.textContent = `${finalLeaveBalance}h`;
                 tr.appendChild(leaveCell);
 
                 scheduleBody.appendChild(tr);
             });
 
-            // Update stats at top dashboard
+            // Update top dashboard counters
             document.getElementById("statTotalUsers").textContent = `${filteredRoster.length}명`;
             document.getElementById("statViolations").textContent = `${globalViolationsCount}건`;
             document.getElementById("statTotalLeave").textContent = `${centerTotalLeave}h`;
 
-            // Render logs
+            // Display logs & alerts
             const validationLog = document.getElementById("validationLog");
             validationLog.innerHTML = "";
             if (logs.length === 0) {
                 validationLog.innerHTML = `
                     <div class="p-3 bg-emerald-50 text-emerald-800 rounded-xl border border-emerald-100 flex items-start space-x-2">
-                        <i class="fa-solid fa-circle-check mt-0.5"></i>
-                        <span>모든 컨설턴트의 근무시간 및 연차 이월 데이터가 완벽히 규정을 준수하고 있습니다.</span>
+                        <i class="fa-solid fa-circle-check mt-0.5 text-emerald-500"></i>
+                        <span>모든 근무자의 일정과 연차가 규정 내에서 안전하게 지켜지고 있습니다.</span>
                     </div>
                 `;
             } else {
@@ -521,19 +682,19 @@
                 return;
             }
 
-            const newId = state.roster.length + 1;
             state.roster.push({
-                id: newId,
+                id: state.roster.length + 1,
                 name: name,
                 center: state.selectedCenter,
                 group: group,
                 carryoverLeave: isNaN(leave) ? 0 : leave,
                 schedule: {},
-                leaveUsed: 0
+                leaveUsed: 0,
+                note: ""
             });
 
             document.getElementById("newEmpName").value = "";
-            showToast(`[${name}] 컨설턴트가 ${state.selectedCenter}에 등록되었습니다!`);
+            showToast(`[${name}] 컨설턴트가 ${state.selectedCenter}에 정식 등록되었습니다.`);
             renderGrid();
         }
 
@@ -547,44 +708,20 @@
             renderGrid();
         }
 
-        // Parser for dynamic files uploaded
-        function handleExcelUpload(event) {
-            const file = event.target.files[0];
-            if (!file) return;
-
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                const data = new Uint8Array(e.target.result);
-                const workbook = XLSX.read(data, {type: 'array'});
-                
-                // Simple parsing assumption: matching by sheet / consultant row names
-                const sheetName = workbook.SheetNames[0];
-                const worksheet = workbook.Sheets[sheetName];
-                const jsonData = XLSX.utils.sheet_to_json(worksheet, {header: 1});
-
-                showToast("엑셀 파일 데이터를 성공적으로 불러와 정산 로직에 바인딩했습니다.");
-                renderGrid();
-            };
-            reader.readAsArrayBuffer(file);
-        }
-
         function exportToExcel() {
             const [year, month] = state.selectedMonth.split("-").map(Number);
             const daysInMonth = new Date(year, month, 0).getDate();
             const center = state.selectedCenter;
             const filteredRoster = state.roster.filter(emp => emp.center === center);
 
-            // Construct array of rows
             const excelRows = [];
-            // Header Row 1
             const headerRow1 = ["소속 센터", "성명", "구분"];
             for (let d = 1; d <= daysInMonth; d++) {
                 headerRow1.push(`${d}일`);
             }
-            headerRow1.push("총 근무시간", "실 근무시간", "공휴일 시간", "이월연차 잔여");
+            headerRow1.push("총 근무시간", "실 근무시간", "공휴일 시간", "이월연차 잔여", "비고");
             excelRows.push(headerRow1);
 
-            // Fill Rows
             filteredRoster.forEach(emp => {
                 const row = [emp.center, emp.name, emp.group];
                 let realWorkHours = 0;
@@ -593,7 +730,7 @@
                 for (let d = 1; d <= daysInMonth; d++) {
                     const dateStr = `${year}-${String(month).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
                     const isHoliday = !!HOLIDAYS[dateStr];
-                    const hrsVal = emp.schedule[dateStr] !== undefined ? emp.schedule[dateStr] : null;
+                    const hrsVal = emp.schedule[d] !== undefined ? emp.schedule[d] : null;
 
                     if (hrsVal !== null) {
                         if (!isHoliday) realWorkHours += hrsVal;
@@ -609,20 +746,18 @@
                 const accruedLeave = totalWorkHours >= 60 ? 3 : 0;
                 const finalLeaveBalance = emp.carryoverLeave + accruedLeave - emp.leaveUsed;
 
-                row.push(`${totalWorkHours}시간`, `${realWorkHours}시간`, `${holidayHours}시간`, `${finalLeaveBalance}시간`);
+                row.push(`${totalWorkHours}시간`, `${realWorkHours}시간`, `${holidayHours}시간`, `${finalLeaveBalance}시간`, emp.note);
                 excelRows.push(row);
             });
 
             const worksheet = XLSX.utils.aoa_to_sheet(excelRows);
             const workbook = XLSX.utils.book_new();
-            XLSX.utils.book_append_sheet(workbook, worksheet, "정산 결과 요약");
+            XLSX.utils.book_append_sheet(workbook, worksheet, "정산결과");
 
-            // Save File
-            XLSX.writeFile(workbook, `${center}_${state.selectedMonth}_통합근무정산.xlsx`);
-            showToast("완벽히 포맷된 공식 정산 엑셀 파일이 컴퓨터에 다운로드되었습니다!");
+            XLSX.writeFile(workbook, `${center}_${state.selectedMonth}_공식정산시트.xlsx`);
+            showToast("완벽하게 검증된 정산 엑셀 시트 파일 다운로드를 개시했습니다!");
         }
 
-        // First execution call
         window.onload = function() {
             renderGrid();
         };
